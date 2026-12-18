@@ -1,5 +1,19 @@
 # MessagingFoundation
 
+**[Build a plugin that sends email with MessageHub](docs/MessageHub-Integration.md)**
+
+Start with the six files in the tutorial. Once you have injected the example ReportMailer service into your job, queue an email to an approved mailbox or let an account choose its own channels. Pick one call per event.
+
+```php
+// Operational email to a configured mailbox
+$queueId = $this->reportMailer->queueEmail($approvedMailbox, 'Q1', 'en');
+
+// Alternatively, a personal notification for an authorized user
+$ids = $this->reportMailer->notifyUser($recipient, 'Q1', 'en');
+```
+
+[Add files or protected document links](docs/MessageHub-Integration.md#add-attachments)
+
 MessagingFoundation is the protocol-neutral contract plugin for BASE3 messaging.
 
 It defines the public APIs, DTOs, events and exceptions used by messaging implementations and consumer plugins. It does **not** implement message storage, queue processing, rendering persistence, delivery logs, transport logic or host-specific integrations.
@@ -117,8 +131,8 @@ MessagingFoundation/
     │   ├── IMessageTemplateRepository.php
     │   ├── IMessageTransport.php
     │   ├── IMessageTransportRegistry.php
-    │   ├── IMessageTypeProvider.php
-    │   ├── IMessageTypeSynchronizationService.php
+    │   ├── IMessageTypeDefinition.php
+    │   ├── IMessageConfiguration.php
     │   └── IMessageVariantRepository.php
     ├── Dto/
     │   ├── Message.php
@@ -218,17 +232,17 @@ A message contains:
 The DTO is immutable. Modification helpers return a new instance:
 
 ```php
-$message = $message->withRecipient(
+$message = $message->withRecipients([
 	new MessageAddress('to', 'jane@example.org', 'Jane Doe')
-);
+]);
 ```
 
 Common helpers:
 
 ```php
-withRecipient(MessageAddress $recipient): self
+
 withRecipients(array $recipients): self
-withAttachment(MessageAttachment $attachment): self
+
 withAttachments(array $attachments): self
 withSender(string $fromAddress, string $fromName = ''): self
 withReplyTo(string $replyToAddress, string $replyToName = ''): self
@@ -499,9 +513,9 @@ $message = $messageRenderer->render(
 The renderer does not need to know recipients. Recipients can be attached afterwards:
 
 ```php
-$message = $message->withRecipient(
+$message = $message->withRecipients([
 	new MessageAddress('to', 'jane@example.org', 'Jane Doe')
-);
+]);
 ```
 
 ### 6.4 `IMessageTransportRegistry`
@@ -526,32 +540,17 @@ public function getTransportSettings(string $name): array;
 
 Implementation plugins use this to route messages to real transports.
 
-### 6.5 `IMessageTypeSynchronizationService`
+### 6.5 IMessageTypeDefinition
 
-Synchronizes discoverable message type providers into implementation-specific templates and variants.
-
-```php
-Base3\MessagingFoundation\Api\IMessageTypeSynchronizationService
-```
-
-Methods:
-
-```php
-public function synchronizeAll(
-	bool $createVariants = true,
-	string $language = 'en'
-): array;
-
-public function synchronizeProvider(
-	IMessageTypeProvider $provider,
-	bool $createVariants = true,
-	string $language = 'en'
-): array;
-```
-
-An implementation such as MessageHub can use this to create missing templates and variants for discovered message types.
-
----
+Extend `Base3\MessagingFoundation\Base\AbstractMessageTypeDefinition`.
+The lower-case class name identifies the definition for project composition.
+The stable domain ID from `getId()` identifies the template for rendering.
+Supply the label, description, schema, placeholders and locale-keyed
+`getDefaultVariants()` with subject, body_text, body_html and fallback_flag.
+Exactly one locale must be the default. The inherited getDefaultSettings()
+provides enabled and default_transport. For a working example see
+`MessageHubDemo/src/Message/DemoWelcomeMessageTypeDefinition.php`.
+ClassMap discovery requires no installation call or write.
 
 ## 7. Repository interfaces
 
@@ -731,108 +730,17 @@ final class ExampleTransport implements IMessageTransport {
 
 ---
 
-## 9. Message type providers
+## 9. Message definitions
 
-A message type provider describes one kind of message.
-
-Interface:
-
-```php
-Base3\MessagingFoundation\Api\IMessageTypeProvider
-```
-
-Methods:
-
-```php
-public static function getName(): string;
-
-public function getLabel(): string;
-
-public function getDescription(): string;
-
-public function getDefaultSubject(): string;
-
-public function getDefaultBodyText(): string;
-
-public function getDefaultBodyHtml(): string;
-
-public function getPlaceholders(): array;
-
-public function getSchema(): array;
-```
-
-Message type providers are usually implemented by consumer plugins.
-
-### 9.1 Example provider
-
-```php
-<?php declare(strict_types=1);
-
-namespace ExamplePlugin\Message;
-
-use Base3\MessagingFoundation\Api\IMessageTypeProvider;
-
-final class ExampleWelcomeMessageTypeProvider implements IMessageTypeProvider {
-
-	public static function getName(): string {
-		return 'examplewelcomemessage';
-	}
-
-	public function getLabel(): string {
-		return 'Example welcome message';
-	}
-
-	public function getDescription(): string {
-		return 'Welcome message sent by ExamplePlugin.';
-	}
-
-	public function getDefaultSubject(): string {
-		return 'Welcome, {{name}}';
-	}
-
-	public function getDefaultBodyText(): string {
-		return "Hello {{name}},\n\nwelcome to {{system_name}}.";
-	}
-
-	public function getDefaultBodyHtml(): string {
-		return '<p>Hello {{name}},</p><p>welcome to <strong>{{system_name}}</strong>.</p>';
-	}
-
-	public function getPlaceholders(): array {
-		return [
-			[
-				'name' => 'name',
-				'label' => 'Name',
-				'description' => 'Recipient display name.',
-				'required' => true,
-				'example' => 'Jane Doe'
-			], [
-				'name' => 'system_name',
-				'label' => 'System name',
-				'description' => 'Name of the current system.',
-				'required' => true,
-				'example' => 'BASE3'
-			]
-		];
-	}
-
-	public function getSchema(): array {
-		return [
-			'type' => 'object',
-			'properties' => [
-				'name' => ['type' => 'string'],
-				'system_name' => ['type' => 'string']
-			],
-			'required' => [
-				'name',
-				'system_name'
-			]
-		];
-	}
-}
-```
-
----
+Extend `Base3\MessagingFoundation\Base\AbstractMessageTypeDefinition`.
+The lower-case class name identifies the definition for project composition.
+The stable domain ID from `getId()` identifies the template for rendering.
+Supply the label, description, schema, placeholders and locale-keyed
+`getDefaultVariants()` with subject, body_text, body_html and fallback_flag.
+Exactly one locale must be the default. The inherited getDefaultSettings()
+provides enabled and default_transport. For a working example see
+`MessageHubDemo/src/Message/DemoWelcomeMessageTypeDefinition.php`.
+ClassMap discovery requires no installation call or write.
 
 ## 10. Events
 
@@ -949,10 +857,10 @@ Use this when a requested transport does not exist or cannot be resolved.
 A consumer plugin normally does the following:
 
 ```text
-1. Provide an IMessageTypeProvider.
-2. Let MessageHub synchronize the provider into templates and variants.
+1. Provide an IMessageTypeDefinition.
+2. Refresh the ClassMap.
 3. Render a message with IMessageRenderer.
-4. Add recipients with Message::withRecipient().
+4. Add recipients with Message::withRecipients().
 5. Enqueue the message with IMessageService.
 ```
 
@@ -984,9 +892,9 @@ final class ExampleNotificationService {
 					'system_name' => 'BASE3'
 				]
 			)
-			->withRecipient(
+			->withRecipients([
 				new MessageAddress('to', $email, $name)
-			)
+			])
 			->withMetadata(
 				[
 					'consumer_plugin' => 'ExamplePlugin'
@@ -1098,19 +1006,19 @@ Many installations prefer setting the sender in transport settings instead of pe
 Attachments can be attached through immutable helpers:
 
 ```php
-$message = $message->withAttachment(
+$message = $message->withAttachments([
 	new MessageAttachment(
 		'/path/to/file.pdf',
 		'file.pdf',
 		'application/pdf'
 	)
-);
+]);
 ```
 
 Inline attachments:
 
 ```php
-$message = $message->withAttachment(
+$message = $message->withAttachments([
 	new MessageAttachment(
 		'/path/to/logo.png',
 		'logo.png',
@@ -1118,7 +1026,7 @@ $message = $message->withAttachment(
 		true,
 		'logo'
 	)
-);
+]);
 ```
 
 A transport implementation decides how attachments are handled.
@@ -1261,7 +1169,7 @@ Namespaces must match paths.
 Example:
 
 ```text
-src/Message/ExampleWelcomeMessageTypeProvider.php
+src/Message/ExampleWelcomeMessageTypeDefinition.php
 ```
 
 ```php
@@ -1360,78 +1268,17 @@ An implementation plugin can discover this class and offer it as an available tr
 
 ---
 
-## 24. Example: custom message type provider
+## 24. Message definition example
 
-```php
-<?php declare(strict_types=1);
-
-namespace CoursePlugin\Message;
-
-use Base3\MessagingFoundation\Api\IMessageTypeProvider;
-
-final class CourseRegistrationMessageTypeProvider implements IMessageTypeProvider {
-
-	public static function getName(): string {
-		return 'courseregistrationmessage';
-	}
-
-	public function getLabel(): string {
-		return 'Course registration message';
-	}
-
-	public function getDescription(): string {
-		return 'Sent after a user is registered for a course.';
-	}
-
-	public function getDefaultSubject(): string {
-		return 'Registration confirmed: {{course_title}}';
-	}
-
-	public function getDefaultBodyText(): string {
-		return "Hello {{user_name}},\n\n" .
-			"your registration for {{course_title}} has been confirmed.";
-	}
-
-	public function getDefaultBodyHtml(): string {
-		return '<p>Hello {{user_name}},</p>' .
-			'<p>your registration for <strong>{{course_title}}</strong> has been confirmed.</p>';
-	}
-
-	public function getPlaceholders(): array {
-		return [
-			[
-				'name' => 'user_name',
-				'label' => 'User name',
-				'description' => 'Display name of the registered user.',
-				'required' => true,
-				'example' => 'Jane Doe'
-			], [
-				'name' => 'course_title',
-				'label' => 'Course title',
-				'description' => 'Title of the course.',
-				'required' => true,
-				'example' => 'Introduction to BASE3'
-			]
-		];
-	}
-
-	public function getSchema(): array {
-		return [
-			'type' => 'object',
-			'properties' => [
-				'user_name' => ['type' => 'string'],
-				'course_title' => ['type' => 'string']
-			],
-			'required' => [
-				'user_name',
-				'course_title'
-			]
-		];
-	}
-}
-```
-
----
+Extend `Base3\MessagingFoundation\Base\AbstractMessageTypeDefinition`.
+The lower-case class name identifies the definition for project composition.
+The stable domain ID from `getId()` identifies the template for rendering.
+Supply the label, description, schema, placeholders and locale-keyed
+`getDefaultVariants()` with subject, body_text, body_html and fallback_flag.
+Exactly one locale must be the default. The inherited getDefaultSettings()
+provides enabled and default_transport. For a working example see
+`MessageHubDemo/src/Message/DemoWelcomeMessageTypeDefinition.php`.
+ClassMap discovery requires no installation call or write.
 
 ## 25. Testing
 
@@ -1456,9 +1303,9 @@ $message = new Message(
 	'Text'
 );
 
-$changed = $message->withRecipient(
+$changed = $message->withRecipients([
 	new MessageAddress('to', 'jane@example.org', 'Jane Doe')
-);
+]);
 
 assert($message !== $changed);
 assert(count($message->getRecipients()) === 0);
@@ -1571,3 +1418,24 @@ Use MessageHub when you need the concrete queue-first messaging implementation.
 
 - [Frequently Asked Questions](docs/faq.md)
 - [Privacy and data processing](PRIVACY.md)
+
+## Referenced message attachments
+
+Use named MessageAttachment arguments path: '', name, mimeType, source and
+reference. Source is the ClassMap name of an IMessageAttachmentSource.
+Reference identifies an immutable version, never a path or bearer token.
+All IMessageTransport implementations declare acceptsFiles(). Queue service
+and repository claimNext accept an optional specific queue ID.
+
+## Personal delivery example
+
+```php
+$message = $renderer->render('messagehubdemowelcomemessage', 'de', $context);
+$ids = $service->notify($message, (string)$user->id, (string)$user->userid);
+```
+
+Pass a trusted account. The result maps transport names to queue IDs. An empty array indicates an explicit opt-out. Attach a versioned IMessageAttachmentSource reference for platform access with optional file materialization. A local path alone is for file delivery only.
+
+## Inbox count
+
+IUnreadMessageCount::unread() exposes only the current authenticated user's unread, unarchived count. Do not supply user identifiers. Treat unavailable access as an unavailable shortcut. The concrete database inbox provides the implementation.

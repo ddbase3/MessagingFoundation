@@ -22,12 +22,27 @@ use Base3\MessagingFoundation\Dto\QueuedMessage;
 
 interface IMessageQueueService {
 
+	/**
+	 * Atomically persist all transport jobs. Queue events follow successful persistence.
+	 * @param array<string,Message> $messages One envelope per transport.
+	 * @param int $priority Lower values are processed first.
+	 * @param int|null $notBefore Unix timestamp or null for now.
+	 * @return array<string,string> Transport to queue ID map. Empty input creates no jobs.
+	 * @throws \RuntimeException On failure. No partial batch may be committed.
+	 */
+	public function enqueueBatch(array $messages, int $priority, ?int $notBefore): array;
+
 	public function enqueue(Message $message, string $transportName = '', int $priority = 100, ?int $notBefore = null): string;
 
 	/**
-	 * @return array<int,QueuedMessage>
+	 * Claim due records exclusively. A competing claim or cancellation skips that record.
+	 * @param int $limit Maximum batch size, clamped to 1..100.
+	 * @param int $lockSeconds Requested processing lock, at least 60 seconds.
+	 * @param string|null $queueId Only consider this specific ID when supplied.
+	 * @return list<\Base3\MessagingFoundation\Dto\QueuedMessage> Claimed rows only.
+	 * @throws \RuntimeException On storage failure. Moves claimed records to processing.
 	 */
-	public function claimNext(int $limit = 20, int $lockSeconds = 300): array;
+	public function claimNext(int $limit = 20, int $lockSeconds = 300, ?string $queueId = null): array;
 
 	public function markSent(string $queueId): void;
 

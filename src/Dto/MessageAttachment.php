@@ -24,8 +24,22 @@ final class MessageAttachment {
 		private readonly string $name = '',
 		private readonly string $mimeType = '',
 		private readonly bool $inline = false,
-		private readonly string $contentId = ''
-	) {}
+		private readonly string $contentId = '',
+		private readonly string $source = '',
+		private readonly string $reference = ''
+	) {
+		if ($source !== '' || $reference !== '') {
+			if ($path !== '' || $reference === '' || !preg_match('/^[a-z][a-z0-9_]*$/D', $source)
+				|| $name === '' || preg_match('/[[:cntrl:]"\\\\\/]/', $name)
+				|| !preg_match('~^[a-z0-9.+_-]+/[a-z0-9.+_-]+$~iD', $mimeType)
+				|| $inline || $contentId !== '') {
+				throw new \InvalidArgumentException('Invalid document reference.');
+			}
+		}
+	}
+
+	public function getSource(): string { return $this->source; }
+	public function getReference(): string { return $this->reference; }
 
 	public function getPath(): string {
 		return $this->path;
@@ -57,7 +71,7 @@ final class MessageAttachment {
 			'mime_type' => $this->mimeType,
 			'inline' => $this->inline,
 			'content_id' => $this->contentId
-		];
+		] + ($this->source === '' ? [] : ['source' => $this->source, 'reference' => $this->reference]);
 	}
 
 	public static function fromArray(array $data): self {
@@ -66,7 +80,9 @@ final class MessageAttachment {
 			(string)($data['name'] ?? ''),
 			(string)($data['mime_type'] ?? ''),
 			(bool)($data['inline'] ?? false),
-			(string)($data['content_id'] ?? '')
+			(string)($data['content_id'] ?? ''),
+			(string)($data['source'] ?? ''),
+			(string)($data['reference'] ?? '')
 		);
 	}
 }

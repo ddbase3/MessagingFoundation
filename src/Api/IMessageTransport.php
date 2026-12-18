@@ -24,9 +24,21 @@ use Base3\MessagingFoundation\Dto\MessageDeliveryResult;
 
 interface IMessageTransport extends IBase, ISchemaProvider {
 
+	/**
+	 * @return string Personal destination kind: user, email, phone, chat or empty for technical transports.
+	 * Deterministic and side-effect free. No address or provider configuration is exposed.
+	 */
+	public function personalDestination(): string;
+
 	public function getLabel(): string;
 
 	public function getSettingsSummary(array $settings = []): string;
+
+	/**
+	 * @return bool Whether native file attachments are accepted in send().
+	 * Deterministic. No I/O or side effects. False selects protected links for sources.
+	 */
+	public function acceptsFiles(): bool;
 
 	public function supports(Message $message, array $settings = []): bool;
 

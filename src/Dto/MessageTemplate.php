@@ -27,9 +27,15 @@ final class MessageTemplate {
 		private readonly string $scopeType = 'global',
 		private readonly string $scopeId = '',
 		private readonly string $defaultTransport = '',
-		private readonly bool $enabled = true
+		private readonly bool $enabled = true,
+		private readonly array $allowedTransports = [],
+		private readonly array $defaultTransports = []
 	) {}
 
+	/** @return list<string> */
+	public function getAllowedTransports(): array { return $this->allowedTransports; }
+	/** @return list<string> */
+	public function getDefaultTransports(): array { return $this->defaultTransports; }
 	public function getId(): string { return $this->id; }
 	public function getTypeName(): string { return $this->typeName; }
 	public function getLabel(): string { return $this->label; }

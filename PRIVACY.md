@@ -12,7 +12,7 @@ MessagingFoundation currently provides:
 - queue and delivery repository interfaces
 - message renderer and transport contracts
 - message type provider contracts
-- message type synchronization contracts
+- message definition discovery contracts
 - immutable message DTOs
 - queue and delivery DTOs
 - message lifecycle events
@@ -234,3 +234,15 @@ Implementations of MessagingFoundation contracts should document, as applicable:
 - backup and deletion behavior
 
 MessagingFoundation provides the common messaging vocabulary. It does not replace those implementation-level privacy decisions.
+
+References and filenames travel in serialized messages. References must
+not grant access. The source authorizes access and owns document retention.
+The foundation does not store generated files.
+
+## Fixed message definitions
+
+The definition itself does not store user data. Custom text, additional locales and manual templates can contain personal data. MessageHub stores them in messaging_templates in the application SettingsStore until reset or removal. Include retained legacy data and backups in deletion reviews.
+
+Personal delivery carries native ID, login, owner hash and channel addresses. Implementations must minimize storage and recheck authorization. This contract package does not store them. Document sources own access, version retention and erasure.
+
+The read-only IUnreadMessageCount contract carries an account-specific number. It creates no storage. The provider must authorize every request and scope the number to the current account.

@@ -21,7 +21,6 @@ use Base3\MessagingFoundation\Dto\MessageVariant;
 
 interface IMessageVariantRepository {
 
-	public function ensureStorage(): void;
 
 	public function save(MessageVariant $variant): void;
 

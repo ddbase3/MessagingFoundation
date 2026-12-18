@@ -21,20 +21,20 @@ MessagingFoundation currently defines:
 - `IMessageRenderer`
 - `IMessageTransport`
 - `IMessageTransportRegistry`
-- `IMessageTypeProvider`
-- `IMessageTypeSynchronizationService`
+- `IMessageTypeDefinition`
 - `IMessageIdGenerator`
 
 It also defines repository contracts for templates, variants, queue entries, and delivery records.
 
 ## What does `IMessageService` provide?
 
-`IMessageService` is the high-level sending contract. It supports two operations:
+`IMessageService` is the high-level sending contract. It supports three operations. See the [complete plugin tutorial](MessageHub-Integration.md).
 
+- `notify()` for personal delivery using a verified account and its selected channels
 - `enqueue()` for queue-based delivery
 - `sendNow()` for immediate processing by the active implementation
 
-Both operations accept a `Message` DTO. The concrete implementation decides how queueing and immediate delivery are performed.
+All three operations accept a `Message` DTO. The concrete implementation decides how queueing and immediate delivery are performed.
 
 ## What does `IMessageQueueService` provide?
 
@@ -90,7 +90,8 @@ Attachments use `MessageAttachment`.
 
 The DTO stores:
 
-- local path
+- local path for a durable file, or an empty path for a document source
+- source component name and immutable version reference for a platform view
 - optional display filename
 - optional MIME type
 - inline flag
@@ -183,34 +184,17 @@ The registry contract provides access to discovered transports and their setting
 
 How discovery and settings persistence work is left to the implementation.
 
-## What is a message type provider?
+## How are types defined?
 
-A class implementing `IMessageTypeProvider` describes one discoverable message type.
-
-It provides:
-
-- stable technical name
-- label
-- description
-- default subject
-- default plain text body
-- default HTML body
-- placeholder descriptions
-- input schema through `ISchemaProvider`
-
-A provider defines defaults. It does not send messages by itself.
-
-## What is message type synchronization?
-
-`IMessageTypeSynchronizationService` defines a mechanism for synchronizing discoverable message type providers with the concrete template storage used by an implementation.
-
-The interface supports:
-
-- synchronizing all providers
-- synchronizing one provider
-- listing provider summaries
-
-The exact create, update, overwrite, or skip behavior belongs to the implementation.
+Extend `Base3\MessagingFoundation\Base\AbstractMessageTypeDefinition`.
+The lower-case class name identifies the definition for project composition.
+The stable domain ID from `getId()` identifies the template for rendering.
+Supply the label, description, schema, placeholders and locale-keyed
+`getDefaultVariants()` with subject, body_text, body_html and fallback_flag.
+Exactly one locale must be the default. The inherited getDefaultSettings()
+provides enabled and default_transport. For a working example see
+`MessageHubDemo/src/Message/DemoWelcomeMessageTypeDefinition.php`.
+ClassMap discovery requires no installation call or write.
 
 ## Which repository contracts are provided?
 

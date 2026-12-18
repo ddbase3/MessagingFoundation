@@ -21,7 +21,6 @@ use Base3\MessagingFoundation\Dto\MessageTemplate;
 
 interface IMessageTemplateRepository {
 
-	public function ensureStorage(): void;
 
 	public function save(MessageTemplate $template): void;
 
