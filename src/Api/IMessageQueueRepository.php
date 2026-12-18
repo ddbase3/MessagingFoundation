@@ -23,6 +23,18 @@ use Base3\MessagingFoundation\Dto\QueuedMessage;
 interface IMessageQueueRepository {
 
 	/**
+	 * Erase all personal records for the exact authority-scoped owner key.
+	 * Invoked only by the authorized account erasure operation in a coordinated
+	 * database transaction after the host has stopped account activity.
+	 * @param string $ownerKey Stable personal owner hash, not a delivery address.
+	 * @return void
+	 * @throws \Throwable On storage failure.
+	 * Side effect: permanently deletes matching records and their dependent rows;
+	 * absent records are valid, and technical messages must remain untouched.
+	 */
+	public function eraseForOwner(string $ownerKey): void;
+
+	/**
 	 * Atomically persist all transport jobs. Queue events follow successful persistence.
 	 * @param array<string,Message> $messages One envelope per transport.
 	 * @param int $priority Lower values are processed first.

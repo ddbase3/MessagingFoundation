@@ -24,15 +24,14 @@ interface IMessageService {
 	/**
 	 * Deliver a personal notification to the user's authorized, selected channels.
 	 * @param Message $message Rendered content without recipients. Targets come from trusted services.
-	 * @param string $userId Native recipient ID (never inferred from the login).
-	 * @param string $login Verified exact login corresponding to that ID.
+	 * @param int|string $userId Exact native User::$id within the host identity authority. Login, name and email are not identifiers here.
 	 * @param bool $immediate Attempt delivery after committing the complete batch.
 	 * @param int|null $notBefore Earliest queue time, ignored for immediate delivery.
 	 * @return array<string,string> Queue IDs keyed by transport, empty for an explicit opt-out.
 	 * @throws \RuntimeException On identity, configuration or persistence failure.
 	 * Commits one batch and publishes one queued event per job. A queue ID does not imply receipt.
 	 */
-	public function notify(Message $message, string $userId, string $login, bool $immediate = false, ?int $notBefore = null): array;
+	public function notify(Message $message, int|string $userId, bool $immediate = false, ?int $notBefore = null): array;
 
 	public function enqueue(Message $message, string $transportName = '', int $priority = 100, ?int $notBefore = null): string;
 

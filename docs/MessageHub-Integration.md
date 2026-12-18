@@ -147,7 +147,7 @@ final class ReportMailer {
 
 	public function notifyUser(User $recipient, string $report, string $language, array $attachments = []): array {
 		$message = $this->render($report, $language)->withAttachments($attachments);
-		return $this->messages->notify($message, (string)$recipient->id, (string)$recipient->userid);
+		return $this->messages->notify($message, $recipient->id);
 	}
 }
 ```
@@ -211,10 +211,10 @@ The example explicitly selects SMTP for an operational email. To delegate transp
 $ids = $this->reportMailer->notifyUser($recipient, 'Q1', 'de');
 ```
 
-Obtain the authorized recipient from the host user manager. Pass the native ID and exact login together. Render separately for each user. Never attach explicit addresses to a personal notification or follow an empty result with a direct email.
+Obtain the authorized recipient from the host user manager. Pass only the native User::$id (integer or string). A login change does not change the account or its preferences. Render separately for each user. Never attach explicit addresses to a personal notification or follow an empty result with a direct email.
 
 * Set the permitted channels and personal defaults on the template. An unrestricted template offers all enabled personal transports usable by that account. Only the template or global default is inherited automatically.
-* Grant `mynotificationssettingstab` to let users edit each active global type under My Notifications. Grant `messengersettingstab` separately for inbox access and enable `inapp` for delivery. Mail requires a valid account address. Phone and chat require externally verified destinations matching the native ID and login.
+* Grant `mynotificationssettingstab` to let users edit each active global type under My Notifications. Grant `messengersettingstab` separately for inbox access and enable `inapp` for delivery. Mail requires a valid account address. Phone and chat require externally verified destinations keyed by the native ID.
 * Choose Messenger and one mail service to receive both. Clearing the last channel saves an explicit opt-out. Restoring defaults removes the override. An opt-out yields an empty array. Otherwise the result maps available channels to queue IDs. If no selected target is usable, delivery can raise an exception.
 * To attempt delivery immediately pass `true` as the fourth argument of `IMessageService::notify`. For scheduled delivery pass `false` and a Unix timestamp as the fifth argument.
 
@@ -277,3 +277,39 @@ Administrators can edit English and German defaults, reset them and add language
 | Attachment missing | Worker path visibility, source discovery, version rights and transport file support |
 
 For acceptance, send to a controlled mailbox, compare the attachment with its protected view, deny an unrelated account, revoke access and retry. Repeat with Messenger only and verify that the generator is never called for delivery. Finally opt out and confirm that no personal queue entry appears.
+
+## Integrating an embedded host
+
+The host supplies its existing implementations of `IUsermanager` and `IAuthorizationService`. MessageHub has no dependency on a standalone website backend. Use the same host authority, user directory, permission rules, settings and queue configuration in web and worker processes.
+
+1. For a personal event, obtain the trusted account from the host. Store the native ID with the event owner. At dispatch, MessageHub calls `getUserById($id)` and checks the exact returned native ID. Use the same ID representation throughout the host. A login change must not change this ID. Never infer an account from a name, phone number or email address.
+2. A settings request without an explicit subject addresses the current authenticated actor. Grant `feature/mynotificationssettingstab` for personal settings and `feature/messengersettingstab` for inbox access. The optional shortcut requires a separate grant. Editing preferences does not confer inbox access.
+3. For inbox delivery, the host authorization service must evaluate `Permission::for('feature', 'messengersettingstab')` with `SubjectReference($authority, 'user', (string)$recipient->id)`. Both integer and string user IDs refer to native accounts, never a login. The host's existing authorization implementation must resolve this exact account and evaluate its effective feature audience without switching the session. An unsupported subject or unavailable account must fail closed.
+4. MessageHub queues one job per usable selected channel. Before delivery it verifies account ownership, current choices and destination again. Removal of a grant or replacement of a mail address can prevent an already queued delivery. A job for an old address must never be redirected to a different person.
+5. Test without a browser session. Allow a recipient, deny a second one, queue for the first, withdraw access, then run the worker. Also test a numeric login belonging to a different account than the matching numeric ID, a changed login, and an account deleted before dispatch. Never authorize the worker in place of the recipient.
+
+### Configure delivery in the administration interface
+
+Enable a transport in its row menu under Transports. In Templates, edit the message type. The direct delivery dropdown applies to explicitly addressed messages. For personal delivery, click Default next to a channel to allow it and make it a default. The first allowance automatically sets a default. Allow additional channels without checking Default to make them optional. Select only one email provider. Clearing all allowances restores unrestricted choice among enabled, usable services. The Available column in My Notifications shows the choices for the signed-in account.
+
+For personal key expiry, configure both `keyharborexpiring` and `keyharborexpired`. Choosing only Messenger creates no email job. Direct service contacts and SMTP messages sent to an explicit address never inherit an account's choices.
+
+### Account identity and deletion
+
+A native ID is stable for the lifetime of an account. MessageHub scopes it to the active authority. The ID is the only account identifier supplied by a personal notification producer. The current mail address, phone/chat destinations and permitted channels are resolved by the existing implementation. Do not retain or transmit the login as part of the recipient identity.
+
+An embedded platform does **not** install a standalone backend to implement this contract. Its own authorization service answers the explicit native user feature request. Its native usermanager provides the same identity in web and worker contexts. The recipient does not need an active login session.
+
+The authorized native account deletion operation must prevent new work for that account, drain in-flight requests and jobs, and then invoke the account erasure contracts of installed plugins. Inject `IMessageUserDataService` from MessagingFoundation into that operation:
+
+```php
+use Base3\MessagingFoundation\Api\IMessageUserDataService;
+
+// In the host's authorized account deletion operation, with an injected
+// IMessageUserDataService $messageData and the exact native account ID.
+$messageData->eraseUser($nativeUserId);
+```
+
+This deletes the account's inbox, personal selections, verified phone/chat destinations, queue entries and delivery history, including dependent recipients and attachment metadata. It is not a public HTTP action. It is idempotent and can run even after the host account has been removed. The host must not release the ID for reuse until all installed plugins and source owners have completed their own erasure. If an operation throws, keep the account blocked from work and retry the failed deletion. Do not run these operations inside another transaction on the same connection. Operational database deletion is transactional; SettingsStore may use a separate backend and must also report success.
+
+Technical messages addressed directly to a destination have no account ownership relation. Source-owned documents, exported files, external copies, backups and logs are managed by their respective owners; the native deletion operation also has to handle those where applicable. In particular, do not erase or reassign a document simply because its URL occurred in a message.

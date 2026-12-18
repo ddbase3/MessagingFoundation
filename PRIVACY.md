@@ -243,6 +243,8 @@ The foundation does not store generated files.
 
 The definition itself does not store user data. Custom text, additional locales and manual templates can contain personal data. MessageHub stores them in messaging_templates in the application SettingsStore until reset or removal. Include retained legacy data and backups in deletion reviews.
 
-Personal delivery carries native ID, login, owner hash and channel addresses. Implementations must minimize storage and recheck authorization. This contract package does not store them. Document sources own access, version retention and erasure.
+Personal delivery carries the native ID, authority-scoped owner hash and channel addresses. The login is not part of recipient identity. Implementations must minimize storage and recheck authorization. This contract package does not store them. Document sources own access, version retention and erasure.
 
 The read-only IUnreadMessageCount contract carries an account-specific number. It creates no storage. The provider must authorize every request and scope the number to the current account.
+
+The `IMessageUserDataService` contract defines erasure of personal message data by exact native ID. It creates no storage. The host must coordinate deletion and stop account activity until erasure succeeds; the document source, external recipient and backup owners remain responsible for their copies.

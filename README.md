@@ -1431,11 +1431,13 @@ and repository claimNext accept an optional specific queue ID.
 
 ```php
 $message = $renderer->render('messagehubdemowelcomemessage', 'de', $context);
-$ids = $service->notify($message, (string)$user->id, (string)$user->userid);
+$ids = $service->notify($message, $user->id);
 ```
 
-Pass a trusted account. The result maps transport names to queue IDs. An empty array indicates an explicit opt-out. Attach a versioned IMessageAttachmentSource reference for platform access with optional file materialization. A local path alone is for file delivery only.
+Pass the trusted native account ID, never a login or address. The result maps transport names to queue IDs. An empty array indicates an explicit opt-out. Attach a versioned IMessageAttachmentSource reference for platform access with optional file materialization. A local path alone is for file delivery only.
 
 ## Inbox count
 
 IUnreadMessageCount::unread() exposes only the current authenticated user's unread, unarchived count. Do not supply user identifiers. Treat unavailable access as an unavailable shortcut. The concrete database inbox provides the implementation.
+
+The native host account deletion operation calls `IMessageUserDataService::eraseUser($userId)` before allowing ID reuse. See [the integration guide](docs/MessageHub-Integration.md#account-identity-and-deletion) for the account lifecycle and authorization requirements.
