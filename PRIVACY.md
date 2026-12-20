@@ -248,3 +248,7 @@ Personal delivery carries the native ID, authority-scoped owner hash and channel
 The read-only IUnreadMessageCount contract carries an account-specific number. It creates no storage. The provider must authorize every request and scope the number to the current account.
 
 The `IMessageUserDataService` contract defines erasure of personal message data by exact native ID. It creates no storage. The host must coordinate deletion and stop account activity until erasure succeeds; the document source, external recipient and backup owners remain responsible for their copies.
+
+## Mailing integration
+
+MailingContent and MailingExecutionContext are in-memory DTOs. Definitions must authorize recipient and viewing actor for confidential data, and own any generated file retention.

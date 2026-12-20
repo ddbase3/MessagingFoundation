@@ -1441,3 +1441,7 @@ Pass the trusted native account ID, never a login or address. The result maps tr
 IUnreadMessageCount::unread() exposes only the current authenticated user's unread, unarchived count. Do not supply user identifiers. Treat unavailable access as an unavailable shortcut. The concrete database inbox provides the implementation.
 
 The native host account deletion operation calls `IMessageUserDataService::eraseUser($userId)` before allowing ID reuse. See [the integration guide](docs/MessageHub-Integration.md#account-identity-and-deletion) for the account lifecycle and authorization requirements.
+
+## Mailings
+
+A mailing is a fixed message type with recipient-specific generation. See [Mailing definitions](docs/mailing-definitions.md).

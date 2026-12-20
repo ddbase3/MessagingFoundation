@@ -2,7 +2,7 @@
 	"manifestVersion": 1,
 	"name": "MessagingFoundation",
 	"namespace": "Base3\\MessagingFoundation",
-	"version": "5.0.0",
+	"version": "5.0.1",
 	"description": "Protocol-neutral messaging contracts for BASE3.",
 	"license": "GPL-3.0-or-later",
 	"maintainers": [
@@ -14,6 +14,6 @@
 	],
 	"repository": "https://github.com/ddbase3/MessagingFoundation",
 	"dependencies": {
-		"CoreFoundation": ">=5.0.0"
+		"CoreFoundation": ">=5.1.3"
 	}
 }
