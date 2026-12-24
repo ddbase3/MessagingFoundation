@@ -8,10 +8,10 @@
  * Storage, delivery and queues belong to implementation plugins.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
- * https://base3.de
+ * https://base3.de/v/messagingfoundation
  * https://github.com/ddbase3/MessagingFoundation
  **********************************************************************/
 
@@ -189,8 +189,14 @@ final class Message {
 			'subject' => $this->subject,
 			'body_text' => $this->bodyText,
 			'body_html' => $this->bodyHtml,
-			'recipients' => array_map(fn(MessageAddress $recipient) => $recipient->toArray(), $this->recipients),
-			'attachments' => array_map(fn(MessageAttachment $attachment) => $attachment->toArray(), $this->attachments),
+			'recipients' => array_map(
+				fn(MessageAddress $recipient) => $recipient->toArray(),
+				$this->recipients
+			),
+			'attachments' => array_map(
+				fn(MessageAttachment $attachment) => $attachment->toArray(),
+				$this->attachments
+			),
 			'from_address' => $this->fromAddress,
 			'from_name' => $this->fromName,
 			'reply_to_address' => $this->replyToAddress,

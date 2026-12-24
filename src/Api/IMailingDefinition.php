@@ -1,12 +1,29 @@
 <?php declare(strict_types=1);
 
+/***********************************************************************
+ * This file is part of MessagingFoundation for BASE3 Framework.
+ *
+ * MessagingFoundation defines protocol-neutral messaging contracts.
+ * It provides shared APIs, DTOs, events and exceptions for BASE3.
+ * Storage, delivery and queues belong to implementation plugins.
+ *
+ * Developed by Daniel Dahme
+ * Licensed under GPL-3.0-or-later
+ * https://www.gnu.org/licenses/gpl-3.0.en.html
+ *
+ * https://base3.de/v/messagingfoundation
+ * https://github.com/ddbase3/MessagingFoundation
+ **********************************************************************/
+
 namespace Base3\MessagingFoundation\Api;
 
 use Base3\MessagingFoundation\Dto\MailingExecutionContext;
 use Base3\MessagingFoundation\Dto\MailingContent;
 use Base3\CoreFoundation\Usermanager\User;
 
-/** Read-only discoverable message definition with recipient-specific report generation. */
+/**
+ * Read-only discoverable message definition with recipient-specific report generation.
+ */
 interface IMailingDefinition extends IMessageTypeDefinition {
 	/**
 	 * @return array{policy:string,data:array} Default discoverable job execution policy.
@@ -14,10 +31,14 @@ interface IMailingDefinition extends IMessageTypeDefinition {
 	 */
 	public function getDefaultPolicy(): array;
 
-	/** @return array Default values for getConfigurationSchema(); not message template settings. Read-only. */
+	/**
+	 * @return array Default values for getConfigurationSchema(); not message template settings. Read-only.
+	 */
 	public function getDefaultConfiguration(): array;
 
-	/** @return array JSON schema of the editable report configuration, not placeholders. */
+	/**
+	 * @return array JSON schema of the editable report configuration, not placeholders.
+	 */
 	public function getConfigurationSchema(): array;
 
 	/**
@@ -33,5 +54,9 @@ interface IMailingDefinition extends IMessageTypeDefinition {
 	 * Attachments in regular/test runs must remain accessible for retries; their owner
 	 * is responsible for access, retention and deletion.
 	 */
-	public function generate(array $configuration, User $recipient, MailingExecutionContext $context): MailingContent;
+	public function generate(
+		array $configuration,
+		User $recipient,
+		MailingExecutionContext $context
+	): MailingContent;
 }

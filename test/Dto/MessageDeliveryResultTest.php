@@ -8,10 +8,10 @@
  * Storage, delivery and queues belong to implementation plugins.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
- * https://base3.de
+ * https://base3.de/v/messagingfoundation
  * https://github.com/ddbase3/MessagingFoundation
  **********************************************************************/
 
@@ -53,19 +53,28 @@ final class MessageDeliveryResultTest extends TestCase {
 	public function testToArrayPreservesCanonicalKeyNamesAndValueTypes(): void {
 		$result = new MessageDeliveryResult(false, 'failed', 'remote-2', ['elapsed' => 0.125, 'note' => null]);
 
-		$this->assertSame([
-			'success' => false,
-			'message' => 'failed',
-			'external_id' => 'remote-2',
-			'details' => ['elapsed' => 0.125, 'note' => null]
-		], $result->toArray());
+		$this->assertSame(
+			[
+				'success' => false,
+				'message' => 'failed',
+				'external_id' => 'remote-2',
+				'details' => ['elapsed' => 0.125, 'note' => null]
+			],
+			$result->toArray()
+		);
 	}
 
 	public function testToArrayWithDefaultValuesStillIncludesAllFields(): void {
 		$result = new MessageDeliveryResult(false);
 
-		$this->assertSame([
-			'success' => false, 'message' => '', 'external_id' => '', 'details' => []
-		], $result->toArray());
+		$this->assertSame(
+			[
+				'success' => false,
+				'message' => '',
+				'external_id' => '',
+				'details' => []
+			],
+			$result->toArray()
+		);
 	}
 }

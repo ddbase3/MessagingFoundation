@@ -8,10 +8,10 @@
  * Storage, delivery and queues belong to implementation plugins.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
- * https://base3.de
+ * https://base3.de/v/messagingfoundation
  * https://github.com/ddbase3/MessagingFoundation
  **********************************************************************/
 
@@ -31,9 +31,19 @@ interface IMessageService {
 	 * @throws \RuntimeException On identity, configuration or persistence failure.
 	 * Commits one batch and publishes one queued event per job. A queue ID does not imply receipt.
 	 */
-	public function notify(Message $message, int|string $userId, bool $immediate = false, ?int $notBefore = null): array;
+	public function notify(
+		Message $message,
+		int|string $userId,
+		bool $immediate = false,
+		?int $notBefore = null
+	): array;
 
-	public function enqueue(Message $message, string $transportName = '', int $priority = 100, ?int $notBefore = null): string;
+	public function enqueue(
+		Message $message,
+		string $transportName = '',
+		int $priority = 100,
+		?int $notBefore = null
+	): string;
 
 	public function sendNow(Message $message, string $transportName = ''): string;
 }

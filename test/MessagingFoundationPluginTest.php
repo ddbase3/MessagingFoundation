@@ -8,10 +8,10 @@
  * Storage, delivery and queues belong to implementation plugins.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
- * https://base3.de
+ * https://base3.de/v/messagingfoundation
  * https://github.com/ddbase3/MessagingFoundation
  **********************************************************************/
 
@@ -57,7 +57,11 @@ final class MessagingFoundationPluginTest extends TestCase {
 		$container = $this->createStub(IContainer::class);
 		$registrations = [];
 		$container->method('set')->willReturnCallback(
-			static function(string $name, mixed $service, int $flags = 0) use ($container, &$registrations): IContainer {
+			static function(
+				string $name,
+				mixed $service,
+				int $flags = 0
+			) use ($container, &$registrations): IContainer {
 				$registrations[] = [$name, $service, $flags];
 				return $container;
 			}
@@ -66,14 +70,27 @@ final class MessagingFoundationPluginTest extends TestCase {
 
 		$plugin->init();
 
-		$this->assertSame([[MessagingFoundationPlugin::getName(), $plugin, IContainer::SHARED]], $registrations);
+		$this->assertSame(
+			[
+				[
+					MessagingFoundationPlugin::getName(),
+					$plugin,
+					IContainer::SHARED
+				]
+			],
+			$registrations
+		);
 	}
 
 	public function testRepeatedInitRegistersTheSamePluginInstance(): void {
 		$container = $this->createStub(IContainer::class);
 		$registrations = [];
 		$container->method('set')->willReturnCallback(
-			static function(string $name, mixed $service, int $flags = 0) use ($container, &$registrations): IContainer {
+			static function(
+				string $name,
+				mixed $service,
+				int $flags = 0
+			) use ($container, &$registrations): IContainer {
 				$registrations[] = [$name, $service, $flags];
 				return $container;
 			}
@@ -83,10 +100,13 @@ final class MessagingFoundationPluginTest extends TestCase {
 		$plugin->init();
 		$plugin->init();
 
-		$this->assertSame([
-			[MessagingFoundationPlugin::getName(), $plugin, IContainer::SHARED],
-			[MessagingFoundationPlugin::getName(), $plugin, IContainer::SHARED]
-		], $registrations);
+		$this->assertSame(
+			[
+				[MessagingFoundationPlugin::getName(), $plugin, IContainer::SHARED],
+				[MessagingFoundationPlugin::getName(), $plugin, IContainer::SHARED]
+			],
+			$registrations
+		);
 	}
 
 	public function testInitPropagatesContainerRegistrationFailures(): void {

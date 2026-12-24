@@ -8,10 +8,10 @@
  * Storage, delivery and queues belong to implementation plugins.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
- * https://base3.de
+ * https://base3.de/v/messagingfoundation
  * https://github.com/ddbase3/MessagingFoundation
  **********************************************************************/
 
@@ -45,13 +45,16 @@ final class MessageAttachmentTest extends TestCase {
 	public function testToArrayUsesStableTransportNeutralFields(): void {
 		$attachment = new MessageAttachment('/a', 'a.txt', 'text/plain', true, 'cid-a');
 
-		$this->assertSame([
-			'path' => '/a',
-			'name' => 'a.txt',
-			'mime_type' => 'text/plain',
-			'inline' => true,
-			'content_id' => 'cid-a'
-		], $attachment->toArray());
+		$this->assertSame(
+			[
+				'path' => '/a',
+				'name' => 'a.txt',
+				'mime_type' => 'text/plain',
+				'inline' => true,
+				'content_id' => 'cid-a'
+			],
+			$attachment->toArray()
+		);
 	}
 
 	public function testFromArrayAppliesAllDefaults(): void {
@@ -65,13 +68,15 @@ final class MessageAttachmentTest extends TestCase {
 	}
 
 	public function testFromArrayCastsScalarsToDeclaredTypes(): void {
-		$attachment = MessageAttachment::fromArray([
-			'path' => 101,
-			'name' => false,
-			'mime_type' => true,
-			'inline' => 1,
-			'content_id' => 202
-		]);
+		$attachment = MessageAttachment::fromArray(
+			[
+				'path' => 101,
+				'name' => false,
+				'mime_type' => true,
+				'inline' => 1,
+				'content_id' => 202
+			]
+		);
 
 		$this->assertSame('101', $attachment->getPath());
 		$this->assertSame('', $attachment->getName());
@@ -81,15 +86,26 @@ final class MessageAttachmentTest extends TestCase {
 	}
 
 	public function testExplicitNullValuesUseDefaults(): void {
-		$attachment = MessageAttachment::fromArray([
-			'path' => null, 'name' => null, 'mime_type' => null,
-			'inline' => null, 'content_id' => null
-		]);
+		$attachment = MessageAttachment::fromArray(
+			[
+				'path' => null,
+				'name' => null,
+				'mime_type' => null,
+				'inline' => null,
+				'content_id' => null
+			]
+		);
 
-		$this->assertSame([
-			'path' => '', 'name' => '', 'mime_type' => '',
-			'inline' => false, 'content_id' => ''
-		], $attachment->toArray());
+		$this->assertSame(
+			[
+				'path' => '',
+				'name' => '',
+				'mime_type' => '',
+				'inline' => false,
+				'content_id' => ''
+			],
+			$attachment->toArray()
+		);
 	}
 
 	public function testFromArrayPreservesFalseInlineFlag(): void {

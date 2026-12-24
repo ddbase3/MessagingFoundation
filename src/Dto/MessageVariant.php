@@ -8,10 +8,10 @@
  * Storage, delivery and queues belong to implementation plugins.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
- * https://base3.de
+ * https://base3.de/v/messagingfoundation
  * https://github.com/ddbase3/MessagingFoundation
  **********************************************************************/
 
@@ -30,12 +30,35 @@ final class MessageVariant {
 		private readonly bool $fallback = false
 	) {}
 
-	public function getId(): string { return $this->id; }
-	public function getTemplateId(): string { return $this->templateId; }
-	public function getLanguage(): string { return $this->language; }
-	public function getSubject(): string { return $this->subject; }
-	public function getBodyText(): string { return $this->bodyText; }
-	public function getBodyHtml(): string { return $this->bodyHtml; }
-	public function isEnabled(): bool { return $this->enabled; }
-	public function isFallback(): bool { return $this->fallback; }
+	public function getId(): string {
+		return $this->id;
+	}
+
+	public function getTemplateId(): string {
+		return $this->templateId;
+	}
+
+	public function getLanguage(): string {
+		return $this->language;
+	}
+
+	public function getSubject(): string {
+		return $this->subject;
+	}
+
+	public function getBodyText(): string {
+		return $this->bodyText;
+	}
+
+	public function getBodyHtml(): string {
+		return $this->bodyHtml;
+	}
+
+	public function isEnabled(): bool {
+		return $this->enabled;
+	}
+
+	public function isFallback(): bool {
+		return $this->fallback;
+	}
 }

@@ -8,10 +8,10 @@
  * Storage, delivery and queues belong to implementation plugins.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
- * https://base3.de
+ * https://base3.de/v/messagingfoundation
  * https://github.com/ddbase3/MessagingFoundation
  **********************************************************************/
 
@@ -60,40 +60,54 @@ final class MessageTest extends TestCase {
 	public function testToArraySerializesNestedRecipientsAttachmentsAndAllFields(): void {
 		$message = $this->fullMessage();
 
-		$this->assertSame([
-			'type_name' => 'invoice.ready',
-			'subject' => 'Invoice #12',
-			'body_text' => "Invoice\x00body",
-			'body_html' => '<strong>Invoice</strong>',
-			'recipients' => [
-				['type' => 'to', 'address' => 'ada@example.test', 'name' => 'Ada'],
-				['type' => 'cc', 'address' => 'team@example.test', 'name' => 'Team']
+		$this->assertSame(
+			[
+				'type_name' => 'invoice.ready',
+				'subject' => 'Invoice #12',
+				'body_text' => "Invoice\x00body",
+				'body_html' => '<strong>Invoice</strong>',
+				'recipients' => [
+					['type' => 'to', 'address' => 'ada@example.test', 'name' => 'Ada'],
+					['type' => 'cc', 'address' => 'team@example.test', 'name' => 'Team']
+				],
+				'attachments' => [
+					[
+						'path' => '/private/invoice.pdf',
+						'name' => 'invoice.pdf',
+						'mime_type' => 'application/pdf',
+						'inline' => false,
+						'content_id' => ''
+					]
+				],
+				'from_address' => 'billing@example.test',
+				'from_name' => 'Billing',
+				'reply_to_address' => 'help@example.test',
+				'reply_to_name' => 'Helpdesk',
+				'metadata' => ['invoice' => 12, 'tags' => ['internal', 'pdf']]
 			],
-			'attachments' => [[
-				'path' => '/private/invoice.pdf',
-				'name' => 'invoice.pdf',
-				'mime_type' => 'application/pdf',
-				'inline' => false,
-				'content_id' => ''
-			]],
-			'from_address' => 'billing@example.test',
-			'from_name' => 'Billing',
-			'reply_to_address' => 'help@example.test',
-			'reply_to_name' => 'Helpdesk',
-			'metadata' => ['invoice' => 12, 'tags' => ['internal', 'pdf']]
-		], $message->toArray());
+			$message->toArray()
+		);
 	}
 
 	public function testToArrayIncludesExplicitDefaults(): void {
 		$message = new Message('', '', '');
 
-		$this->assertSame([
-			'type_name' => '', 'subject' => '', 'body_text' => '', 'body_html' => '',
-			'recipients' => [], 'attachments' => [],
-			'from_address' => '', 'from_name' => '',
-			'reply_to_address' => '', 'reply_to_name' => '',
-			'metadata' => []
-		], $message->toArray());
+		$this->assertSame(
+			[
+				'type_name' => '',
+				'subject' => '',
+				'body_text' => '',
+				'body_html' => '',
+				'recipients' => [],
+				'attachments' => [],
+				'from_address' => '',
+				'from_name' => '',
+				'reply_to_address' => '',
+				'reply_to_name' => '',
+				'metadata' => []
+			],
+			$message->toArray()
+		);
 	}
 
 	public function testWithRecipientsReplacesListAndPreservesOriginal(): void {
@@ -188,7 +202,17 @@ final class MessageTest extends TestCase {
 		$updated = $original->withMetadata(['invoice' => 13, 'delivered' => false]);
 
 		$this->assertNotSame($original, $updated);
-		$this->assertSame(['invoice' => 13, 'tags' => ['internal', 'pdf'], 'delivered' => false], $updated->getMetadata());
+		$this->assertSame(
+			[
+				'invoice' => 13,
+				'tags' => [
+					'internal',
+					'pdf'
+				],
+				'delivered' => false
+			],
+			$updated->getMetadata()
+		);
 		$this->assertSame(['invoice' => 12, 'tags' => ['internal', 'pdf']], $original->getMetadata());
 		$this->assertSame($original->getRecipients(), $updated->getRecipients());
 		$this->assertSame($original->getAttachments(), $updated->getAttachments());
@@ -243,7 +267,17 @@ final class MessageTest extends TestCase {
 		$this->assertSame('', $updated->getFromName());
 		$this->assertSame('reply@example.test', $updated->getReplyToAddress());
 		$this->assertSame('Support', $updated->getReplyToName());
-		$this->assertSame(['invoice' => 12, 'tags' => ['internal', 'pdf'], 'updated' => true], $updated->getMetadata());
+		$this->assertSame(
+			[
+				'invoice' => 12,
+				'tags' => [
+					'internal',
+					'pdf'
+				],
+				'updated' => true
+			],
+			$updated->getMetadata()
+		);
 		$this->assertSame('billing@example.test', $original->getFromAddress());
 		$this->assertCount(2, $original->getRecipients());
 	}
@@ -267,10 +301,29 @@ final class MessageTest extends TestCase {
 	}
 
 	public function testFromArraySkipsInvalidRecipientAndAttachmentEntries(): void {
-		$message = Message::fromArray([
-			'recipients' => ['ignore', null, ['address' => 'a@example.test'], false, ['type' => 'bcc', 'address' => 'b@example.test']],
-			'attachments' => [42, ['path' => '/one'], new MessageAttachment('/ignored'), ['path' => '/two', 'inline' => true]]
-		]);
+		$message = Message::fromArray(
+			[
+				'recipients' => [
+					'ignore',
+					null,
+					['address' => 'a@example.test'],
+					false,
+					[
+						'type' => 'bcc',
+						'address' => 'b@example.test'
+					]
+				],
+				'attachments' => [
+					42,
+					['path' => '/one'],
+					new MessageAttachment('/ignored'),
+					[
+						'path' => '/two',
+						'inline' => true
+					]
+				]
+			]
+		);
 
 		$this->assertCount(2, $message->getRecipients());
 		$this->assertCount(2, $message->getAttachments());
@@ -282,16 +335,18 @@ final class MessageTest extends TestCase {
 	}
 
 	public function testFromArrayCastsScalarFieldsToStrings(): void {
-		$message = Message::fromArray([
-			'type_name' => 99,
-			'subject' => false,
-			'body_text' => true,
-			'body_html' => 2.5,
-			'from_address' => 42,
-			'from_name' => null,
-			'reply_to_address' => 17,
-			'reply_to_name' => true
-		]);
+		$message = Message::fromArray(
+			[
+				'type_name' => 99,
+				'subject' => false,
+				'body_text' => true,
+				'body_html' => 2.5,
+				'from_address' => 42,
+				'from_name' => null,
+				'reply_to_address' => 17,
+				'reply_to_name' => true
+			]
+		);
 
 		$this->assertSame('99', $message->getTypeName());
 		$this->assertSame('', $message->getSubject());
@@ -322,9 +377,18 @@ final class MessageTest extends TestCase {
 		$message = Message::fromArray(['recipients' => [[]], 'attachments' => [[]]]);
 
 		$this->assertSame([['type' => 'to', 'address' => '', 'name' => '']], $message->toArray()['recipients']);
-		$this->assertSame([[
-			'path' => '', 'name' => '', 'mime_type' => '', 'inline' => false, 'content_id' => ''
-		]], $message->toArray()['attachments']);
+		$this->assertSame(
+			[
+				[
+					'path' => '',
+					'name' => '',
+					'mime_type' => '',
+					'inline' => false,
+					'content_id' => ''
+				]
+			],
+			$message->toArray()['attachments']
+		);
 	}
 
 	public function testSerializationRejectsNonMessageAddressRecipients(): void {

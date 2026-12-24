@@ -8,10 +8,10 @@
  * Storage, delivery and queues belong to implementation plugins.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
- * https://base3.de
+ * https://base3.de/v/messagingfoundation
  * https://github.com/ddbase3/MessagingFoundation
  **********************************************************************/
 
@@ -29,11 +29,23 @@ final class MessageDeliveryResult {
 		private readonly array $details = []
 	) {}
 
-	public function isSuccess(): bool { return $this->success; }
-	public function getMessage(): string { return $this->message; }
-	public function getExternalId(): string { return $this->externalId; }
-	/** @return array<string,mixed> */
-	public function getDetails(): array { return $this->details; }
+	public function isSuccess(): bool {
+		return $this->success;
+	}
+
+	public function getMessage(): string {
+		return $this->message;
+	}
+
+	public function getExternalId(): string {
+		return $this->externalId;
+	}
+	/**
+	 * @return array<string,mixed>
+	 */
+	public function getDetails(): array {
+		return $this->details;
+	}
 
 	/**
 	 * @return array<string,mixed>

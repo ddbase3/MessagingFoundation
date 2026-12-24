@@ -8,10 +8,10 @@
  * Storage, delivery and queues belong to implementation plugins.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
- * https://base3.de
+ * https://base3.de/v/messagingfoundation
  * https://github.com/ddbase3/MessagingFoundation
  **********************************************************************/
 
@@ -37,8 +37,14 @@ final class MessageTemplateTest extends TestCase {
 
 	public function testExplicitConstructorSupportsDisabledProjectScopedTemplates(): void {
 		$template = new MessageTemplate(
-			'template-2', 'invoice', 'Invoice', 'Invoice notification',
-			'project', 'project-7', 'smtp', false
+			'template-2',
+			'invoice',
+			'Invoice',
+			'Invoice notification',
+			'project',
+			'project-7',
+			'smtp',
+			false
 		);
 
 		$this->assertSame('template-2', $template->getId());

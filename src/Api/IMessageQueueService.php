@@ -8,10 +8,10 @@
  * Storage, delivery and queues belong to implementation plugins.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
- * https://base3.de
+ * https://base3.de/v/messagingfoundation
  * https://github.com/ddbase3/MessagingFoundation
  **********************************************************************/
 
@@ -32,7 +32,12 @@ interface IMessageQueueService {
 	 */
 	public function enqueueBatch(array $messages, int $priority, ?int $notBefore): array;
 
-	public function enqueue(Message $message, string $transportName = '', int $priority = 100, ?int $notBefore = null): string;
+	public function enqueue(
+		Message $message,
+		string $transportName = '',
+		int $priority = 100,
+		?int $notBefore = null
+	): string;
 
 	/**
 	 * Claim due records exclusively. A competing claim or cancellation skips that record.

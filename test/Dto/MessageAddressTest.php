@@ -8,10 +8,10 @@
  * Storage, delivery and queues belong to implementation plugins.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
- * https://base3.de
+ * https://base3.de/v/messagingfoundation
  * https://github.com/ddbase3/MessagingFoundation
  **********************************************************************/
 
@@ -41,11 +41,14 @@ final class MessageAddressTest extends TestCase {
 	public function testSerializationRetainsExactlyThreeCanonicalFields(): void {
 		$address = new MessageAddress('cc', 'info@example.test', 'Info');
 
-		$this->assertSame([
-			'type' => 'cc',
-			'address' => 'info@example.test',
-			'name' => 'Info'
-		], $address->toArray());
+		$this->assertSame(
+			[
+				'type' => 'cc',
+				'address' => 'info@example.test',
+				'name' => 'Info'
+			],
+			$address->toArray()
+		);
 	}
 
 	public function testFromArrayUsesToAndEmptyStringDefaults(): void {

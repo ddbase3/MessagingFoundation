@@ -8,10 +8,10 @@
  * Storage, delivery and queues belong to implementation plugins.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
- * https://base3.de
+ * https://base3.de/v/messagingfoundation
  * https://github.com/ddbase3/MessagingFoundation
  **********************************************************************/
 
@@ -28,10 +28,27 @@ final class QueuedMessage {
 		private readonly int $maxAttempts
 	) {}
 
-	public function getId(): string { return $this->id; }
-	public function getMessage(): Message { return $this->message; }
-	public function getTransportName(): string { return $this->transportName; }
-	public function getStatus(): string { return $this->status; }
-	public function getAttempts(): int { return $this->attempts; }
-	public function getMaxAttempts(): int { return $this->maxAttempts; }
+	public function getId(): string {
+		return $this->id;
+	}
+
+	public function getMessage(): Message {
+		return $this->message;
+	}
+
+	public function getTransportName(): string {
+		return $this->transportName;
+	}
+
+	public function getStatus(): string {
+		return $this->status;
+	}
+
+	public function getAttempts(): int {
+		return $this->attempts;
+	}
+
+	public function getMaxAttempts(): int {
+		return $this->maxAttempts;
+	}
 }

@@ -8,10 +8,10 @@
  * Storage, delivery and queues belong to implementation plugins.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
- * https://base3.de
+ * https://base3.de/v/messagingfoundation
  * https://github.com/ddbase3/MessagingFoundation
  **********************************************************************/
 
@@ -32,16 +32,48 @@ final class MessageTemplate {
 		private readonly array $defaultTransports = []
 	) {}
 
-	/** @return list<string> */
-	public function getAllowedTransports(): array { return $this->allowedTransports; }
-	/** @return list<string> */
-	public function getDefaultTransports(): array { return $this->defaultTransports; }
-	public function getId(): string { return $this->id; }
-	public function getTypeName(): string { return $this->typeName; }
-	public function getLabel(): string { return $this->label; }
-	public function getDescription(): string { return $this->description; }
-	public function getScopeType(): string { return $this->scopeType; }
-	public function getScopeId(): string { return $this->scopeId; }
-	public function getDefaultTransport(): string { return $this->defaultTransport; }
-	public function isEnabled(): bool { return $this->enabled; }
+	/**
+	 * @return list<string>
+	 */
+	public function getAllowedTransports(): array {
+		return $this->allowedTransports;
+	}
+	/**
+	 * @return list<string>
+	 */
+	public function getDefaultTransports(): array {
+		return $this->defaultTransports;
+	}
+
+	public function getId(): string {
+		return $this->id;
+	}
+
+	public function getTypeName(): string {
+		return $this->typeName;
+	}
+
+	public function getLabel(): string {
+		return $this->label;
+	}
+
+	public function getDescription(): string {
+		return $this->description;
+	}
+
+	public function getScopeType(): string {
+		return $this->scopeType;
+	}
+
+	public function getScopeId(): string {
+		return $this->scopeId;
+	}
+
+	public function getDefaultTransport(): string {
+		return $this->defaultTransport;
+	}
+
+	public function isEnabled(): bool {
+		return $this->enabled;
+	}
 }
